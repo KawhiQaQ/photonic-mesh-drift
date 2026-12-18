@@ -46,7 +46,7 @@ The audit checks the dependencies of 480 public statements across 76 modules. Ea
 
 ## Numerical experiments
 
-Run each workflow in the order shown. The scripts write to `results/`. The optical simulations compile the C++17 kernels with `c++` on first use. For parallel runs, set one BLAS thread per worker.
+Run each workflow in the order shown. The scripts write outputs and checkpoints to `results/` and cache downloaded data separately. The optical simulations compile the C++17 kernels with `c++` on first use. For parallel runs, set one BLAS thread per worker.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
@@ -74,6 +74,8 @@ python -m src.wave_refinement --workers 4
 
 </details>
 
+**Neural experiments.** The reference environment used Python 3.11, NumPy 2.4.6 with Apple Accelerate, SciPy 1.17.1, PyTorch 2.5.1, pandas 3.1.2 and scikit-learn 1.9.1. Run `python -c "import numpy as np; np.show_config()"` to identify the linear algebra backend. Keep each checkpoint with the PCA basis used during training. Different libraries can reverse a principal component or choose different singular vectors for the same weights. The latter can change the programmed heater powers even when the ideal transfer agrees.
+
 <details>
 <summary>Silicon heat transport and ResNet-18 on CIFAR-10</summary>
 
@@ -91,7 +93,7 @@ python -m src.cifar_wide --evaluate --device "$device"
 python -m src.cifar_summary
 ```
 
-The [loader](src/cifar_resnet.py) downloads [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) and the [pretrained ResNet-18 checkpoint](https://huggingface.co/edadaltocg/resnet18_cifar10/tree/ccacbae365101b9bfa45e1f17f4acac30c2601b2) with `curl` and verifies both hashes. Allow several GB for the optical cache. The reported training runs used `device=mps` on Apple silicon. Retraining and singular vector conventions can affect the programmed phases.
+The [loader](src/cifar_resnet.py) downloads [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) and the [pretrained ResNet-18 checkpoint](https://huggingface.co/edadaltocg/resnet18_cifar10/tree/ccacbae365101b9bfa45e1f17f4acac30c2601b2) with `curl` and verifies both hashes. Allow several GB for the optical cache. The reported CIFAR-10 runs used `device=mps` on Apple silicon.
 
 The main accuracy comparison is in `results/cifar_resnet/summary.csv`. Select `training=noise`, `level=0.02`, `u=0.30` and compare `port` with `interior`. Run `python -m src.cifar_scaling` and `python -m src.cifar_tangent` for the trained operator tests. For the short-range control, run `python -m src.cifar_mismatch --device "$device"`.
 
@@ -100,7 +102,7 @@ The main accuracy comparison is in `results/cifar_resnet/summary.csv`. Select `t
 <details>
 <summary>Magnitude and attention readouts</summary>
 
-Install the neural dependencies above. Place the original [Optdigits](https://doi.org/10.24432/C50P49) files `optdigits.tra` and `optdigits.tes` in `data/`. The other loaders fetch [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) and [UCI HAR](https://doi.org/10.24432/C54S4K).
+Install PyTorch, pandas and scikit-learn as above. Place the original [Optdigits](https://doi.org/10.24432/C50P49) files `optdigits.tra` and `optdigits.tes` in `data/`. The other loaders fetch [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) and [UCI HAR](https://doi.org/10.24432/C54S4K).
 
 ```bash
 python -m src.thermo_training
